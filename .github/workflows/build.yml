@@ -17,6 +17,11 @@ jobs:
         with:
           submodules: recursive
 
+      - name: Initialize submodules
+        run: |
+          git submodule sync --recursive
+          git submodule update --init --recursive
+
       - name: Install dependencies
         run: |
           sudo apt-get update
