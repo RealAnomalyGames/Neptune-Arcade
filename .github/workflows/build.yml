@@ -36,6 +36,13 @@ jobs:
             curl \
             make
 
+      - name: Download Limine protocol header
+        run: |
+          mkdir -p vendor/limine-protocol/include
+          curl -fL \
+            https://raw.githubusercontent.com/Limine-Bootloader/limine-protocol/trunk/include/limine.h \
+            -o vendor/limine-protocol/include/limine.h
+
       - name: Download Limine v12.12.0
         run: |
           curl -fL \
