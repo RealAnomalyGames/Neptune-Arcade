@@ -70,11 +70,17 @@ jobs:
           bash scripts/build-iso.sh
 
       - name: Publish GitHub Release
-        if: startsWith(github.ref, 'refs/tags/')
+        if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" \
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            VERSION="${{ inputs.version }}"
+          else
+            VERSION="$GITHUB_REF_NAME"
+          fi
+
+          gh release create "$VERSION" \
             build/neptune-arcade.iso \
-            --title "Neptune Arcade $GITHUB_REF_NAME" \
+            --title "Neptune Arcade $VERSION" \
             --generate-notes
