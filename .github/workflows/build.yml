@@ -2,6 +2,11 @@ name: Build Neptune Arcade
 
 on:
   workflow_dispatch:
+    inputs:
+      version:
+        description: "Release tag (e.g. v0.1.0)"
+        required: true
+        type: string
 
 permissions:
   contents: write
