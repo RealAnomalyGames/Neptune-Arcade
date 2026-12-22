@@ -1,25 +1,63 @@
+
 .section .text
+.code64
 
-.extern interrupt_dispatch
+.extern interrupt_handler
 
-.global idt_load
-.type idt_load, @function
+.global isr_common
 
-idt_load:
-    lidt (%rdi)
-    ret
+isr_common:
+    cld
+
+    pushq %rax
+    pushq %rbx
+    pushq %rcx
+    pushq %rdx
+    pushq %rbp
+    pushq %rsi
+    pushq %rdi
+    pushq %r8
+    pushq %r9
+    pushq %r10
+    pushq %r11
+    pushq %r12
+    pushq %r13
+    pushq %r14
+    pushq %r15
+
+    movq %rsp, %rdi
+    call interrupt_handler
+
+    popq %r15
+    popq %r14
+    popq %r13
+    popq %r12
+    popq %r11
+    popq %r10
+    popq %r9
+    popq %r8
+    popq %rdi
+    popq %rsi
+    popq %rbp
+    popq %rdx
+    popq %rcx
+    popq %rbx
+    popq %rax
+
+    addq $16, %rsp
+    iretq
 
 .macro ISR_NOERR number
-.global isr\n
-isr\n:
+.global isr\number
+isr\number:
     pushq $0
     pushq $\number
     jmp isr_common
 .endm
 
 .macro ISR_ERR number
-.global isr\n
-isr\n:
+.global isr\number
+isr\number:
     pushq $\number
     jmp isr_common
 .endm
@@ -45,7 +83,7 @@ ISR_ERR   17
 ISR_NOERR 18
 ISR_NOERR 19
 ISR_NOERR 20
-ISR_ERR   21
+ISR_NOERR 21
 ISR_NOERR 22
 ISR_NOERR 23
 ISR_NOERR 24
@@ -53,10 +91,9 @@ ISR_NOERR 25
 ISR_NOERR 26
 ISR_NOERR 27
 ISR_NOERR 28
-ISR_ERR   29
-ISR_ERR   30
+ISR_NOERR 29
+ISR_NOERR 30
 ISR_NOERR 31
-
 ISR_NOERR 32
 ISR_NOERR 33
 ISR_NOERR 34
@@ -73,68 +110,3 @@ ISR_NOERR 44
 ISR_NOERR 45
 ISR_NOERR 46
 ISR_NOERR 47
-
-.global isr_common
-isr_common:
-    cld
-
-    pushq %rax
-    pushq %rbx
-    pushq %rcx
-    pushq %rdx
-    pushq %rbp
-    pushq %rsi
-    pushq %rdi
-    pushq %r8
-    pushq %r9
-    pushq %r10
-    pushq %r11
-    pushq %r12
-    pushq %r13
-    pushq %r14
-    pushq %r15
-
-    movq %rsp, %rdi
-    movq %rsp, %rbx
-
-    andq $-16, %rsp
-
-    call interrupt_dispatch
-
-    movq %rbx, %rsp
-
-    popq %r15
-    popq %r14
-    popq %r13
-    popq %r12
-    popq %r11
-    popq %r10
-    popq %r9
-    popq %r8
-    popq %rdi
-    popq %rsi
-    popq %rbp
-    popq %rdx
-    popq %rcx
-    popq %rbx
-    popq %rax
-
-    addq $16, %rsp
-    iretq
-
-.global isr_stub_table
-isr_stub_table:
-    .quad isr0, isr1, isr2, isr3
-    .quad isr4, isr5, isr6, isr7
-    .quad isr8, isr9, isr10, isr11
-    .quad isr12, isr13, isr14, isr15
-    .quad isr16, isr17, isr18, isr19
-    .quad isr20, isr21, isr22, isr23
-    .quad isr24, isr25, isr26, isr27
-    .quad isr28, isr29, isr30, isr31
-    .quad isr32, isr33, isr34, isr35
-    .quad isr36, isr37, isr38, isr39
-    .quad isr40, isr41, isr42, isr43
-    .quad isr44, isr45, isr46, isr47
-
-.section .note.GNU-stack,"",@progbits
