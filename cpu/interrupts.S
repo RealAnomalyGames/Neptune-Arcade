@@ -2,7 +2,7 @@
 .section .text
 .code64
 
-.extern interrupt_handler
+.extern interrupt_dispatch
 
 .global isr_common
 
@@ -26,7 +26,7 @@ isr_common:
     pushq %r15
 
     movq %rsp, %rdi
-    call interrupt_handler
+    call interrupt_dispatch
 
     popq %r15
     popq %r14
