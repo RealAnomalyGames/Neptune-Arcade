@@ -11,6 +11,7 @@
 #include "gdt.h"
 #include "idt.h"
 #include "interrupts.h"
+#include "graphics.h"
 
 __attribute__((used, section(".limine_requests")))
 static volatile uint64_t limine_base_revision[] =
@@ -19,6 +20,12 @@ static volatile uint64_t limine_base_revision[] =
 __attribute__((used, section(".limine_requests")))
 static volatile struct limine_memmap_request memmap_request = {
     .id = LIMINE_MEMMAP_REQUEST_ID,
+    .revision = 0
+};
+
+__attribute__((used, section(".limine_requests")))
+static volatile struct limine_framebuffer_request framebuffer_request = {
+    .id = LIMINE_FRAMEBUFFER_REQUEST_ID,
     .revision = 0
 };
 
@@ -146,6 +153,112 @@ void __attribute__((noreturn)) kernel_main(void)
 
     heap_init();
     serial_write("[OK] Kernel heap initialized.\n");
+
+    serial_write("\n[GRAPHICS] Initializing framebuffer renderer.\n");
+
+    if (!framebuffer_request.response ||
+        framebuffer_request.response->framebuffer_count == 0)
+    {
+        serial_write("[ERROR] No framebuffer available.\n");
+        halt_forever();
+    }
+
+    struct limine_framebuffer* fb =
+        framebuffer_request.response->framebuffers[0];
+
+    if (!graphics_init(fb))
+    {
+        serial_write("[ERROR] Framebuffer initialization failed.\n");
+        halt_forever();
+    }
+
+    serial_write("[OK] Framebuffer initialized.\n");
+
+    serial_write("[GRAPHICS] Physical resolution: ");
+    serial_write_decimal(fb->width);
+    serial_write("x");
+    serial_write_decimal(fb->height);
+    serial_write("\n");
+
+    serial_write("[GRAPHICS] Logical resolution: 640x480.\n");
+
+    /* Render the first Neptune Arcade display test. */
+    graphics_clear(RGB(24, 32, 48));
+
+    graphics_draw_gradient(
+        0, 0, 640, 480,
+        RGB(20, 55, 110),
+        RGB(5, 10, 28),
+        1
+    );
+
+    /* Header banner. */
+    graphics_draw_gradient(
+        0, 0, 640, 72,
+        RGB(245, 245, 245),
+        RGB(190, 195, 205),
+        1
+    );
+
+    graphics_draw_rect_outline(
+        12, 12, 616, 48,
+        RGB(90, 100, 120), 2
+    );
+
+    graphics_draw_text(
+        30, 27, "NEPTUNE ARCADE",
+        RGB(20, 35, 65), 3
+    );
+
+    /* Color and image-rendering test area. */
+    graphics_draw_rect(
+        30, 105, 580, 190,
+        RGB(15, 25, 45)
+    );
+
+    graphics_draw_rect_outline(
+        30, 105, 580, 190,
+        RGB(220, 225, 235), 2
+    );
+
+    graphics_draw_gradient(
+        50, 125, 540, 45,
+        RGB(0, 100, 220),
+        RGB(100, 210, 255),
+        0
+    );
+
+    graphics_draw_gradient(
+        50, 185, 260, 85,
+        RGB(230, 50, 50),
+        RGB(255, 180, 30),
+        1
+    );
+
+    graphics_draw_gradient(
+        330, 185, 260, 85,
+        RGB(30, 180, 100),
+        RGB(20, 70, 160),
+        0
+    );
+
+    /* Shape-rendering test. */
+    graphics_draw_circle(
+        320, 360, 48,
+        RGB(240, 240, 245)
+    );
+
+    graphics_draw_circle_outline(
+        320, 360, 58,
+        RGB(90, 180, 255), 4
+    );
+
+    graphics_draw_text(
+        220, 430, "GRAPHICS SYSTEM ONLINE",
+        RGB(255, 255, 255), 2
+    );
+
+    serial_write("[OK] Graphics test screen rendered.\n");
 
     serial_write("\n[MEMORY] Available physical memory: ");
 
