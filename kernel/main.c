@@ -205,9 +205,10 @@ void __attribute__((noreturn)) kernel_main(void)
         RGB(90, 100, 120), 2
     );
 
-    graphics_draw_text(
+    graphics_draw_text_font(
         30, 27, "NEPTUNE ARCADE",
         RGB(20, 35, 65), 3
+        GRAPHICS_FONT_BOLD
     );
 
     /* Color and image-rendering test area. */
@@ -253,9 +254,10 @@ void __attribute__((noreturn)) kernel_main(void)
         RGB(90, 180, 255), 4
     );
 
-    graphics_draw_text(
+    graphics_draw_text_font(
         220, 430, "GRAPHICS SYSTEM ONLINE",
         RGB(255, 255, 255), 2
+        GRAPHICS_FONT_REGULAR
     );
 
     serial_write("[OK] Graphics test screen rendered.\n");
