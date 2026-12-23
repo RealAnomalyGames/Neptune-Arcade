@@ -161,12 +161,14 @@ void graphics_draw_text(
     if (scale < 1)
         scale = 1;
 
+    int start_x = x;
+
     while (*text)
     {
         if (*text == '\n')
         {
             y += 9 * scale;
-            x = 0;
+            x = start_x;
         }
         else
         {
