@@ -13,11 +13,17 @@
      (((uint32_t)(g) & 0xFF) << 8) | \
      ((uint32_t)(b) & 0xFF))
 
+typedef enum
+{
+    GRAPHICS_FONT_REGULAR,
+    GRAPHICS_FONT_BOLD
+} graphics_font;
+
 struct graphics_image
 {
     uint32_t width;
     uint32_t height;
-    const uint8_t* pixels; /* RGBA byte order */
+    const uint8_t* pixels;
 };
 
 int graphics_init(struct limine_framebuffer* framebuffer);
@@ -68,4 +74,16 @@ void graphics_draw_char(
 void graphics_draw_text(
     int x, int y, const char* text,
     uint32_t color, int scale
+);
+
+void graphics_draw_char_font(
+    int x, int y, char character,
+    uint32_t color, int scale,
+    graphics_font font
+);
+
+void graphics_draw_text_font(
+    int x, int y, const char* text,
+    uint32_t color, int scale,
+    graphics_font font
 );
