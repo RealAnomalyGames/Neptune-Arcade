@@ -4,7 +4,6 @@
 
 #include "graphics.h"
 
-static struct limine_framebuffer* framebuffer = NULL;
 static volatile uint8_t* framebuffer_memory = NULL;
 
 static uint32_t physical_width;
@@ -175,7 +174,6 @@ int graphics_init(struct limine_framebuffer* fb)
     if (fb->pitch < fb->width * (fb->bpp / 8))
         return 0;
 
-    framebuffer = fb;
     framebuffer_memory = (volatile uint8_t*)fb->address;
 
     physical_width = (uint32_t)fb->width;
