@@ -207,7 +207,7 @@ void __attribute__((noreturn)) kernel_main(void)
 
     graphics_draw_text_font(
         30, 27, "NEPTUNE ARCADE",
-        RGB(20, 35, 65), 3
+        RGB(20, 35, 65), 3,
         GRAPHICS_FONT_BOLD
     );
 
@@ -256,7 +256,7 @@ void __attribute__((noreturn)) kernel_main(void)
 
     graphics_draw_text_font(
         220, 430, "GRAPHICS SYSTEM ONLINE",
-        RGB(255, 255, 255), 2
+        RGB(255, 255, 255), 2,
         GRAPHICS_FONT_REGULAR
     );
 
