@@ -152,7 +152,7 @@ int graphics_init(struct limine_framebuffer* fb)
     if (fb == NULL || fb->address == NULL)
         return 0;
 
-    if (fb->memory_model != LIMINE_FRAMEBUFFER_MEMORY_MODEL_RGB)
+    if (fb->memory_model != LIMINE_FRAMEBUFFER_RGB)
         return 0;
 
     if (fb->bpp != 24 && fb->bpp != 32)
