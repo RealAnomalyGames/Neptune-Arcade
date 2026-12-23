@@ -1,7 +1,8 @@
+
 cmake_minimum_required(VERSION 3.25)
 
 project(NeptuneArcade
-    VERSION 0.2.0
+    VERSION 0.3.0
     DESCRIPTION "Neptune Arcade Gaming Console OS"
     LANGUAGES C ASM
 )
@@ -24,6 +25,9 @@ add_executable(neptune_kernel
     cpu/idt.c
     cpu/interrupts.c
     cpu/interrupts.S
+
+    graphics/graphics.c
+    graphics/font.c
 )
 
 set_target_properties(neptune_kernel PROPERTIES
