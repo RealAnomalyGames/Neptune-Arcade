@@ -2,58 +2,62 @@
 #pragma once
 
 #include <stdint.h>
+#include <stddef.h>
 #include <limine.h>
 
 #define GRAPHICS_WIDTH  640
 #define GRAPHICS_HEIGHT 480
 
-#define COLOR_BLACK       0x000000
-#define COLOR_WHITE       0xFFFFFF
-#define COLOR_RED         0xFF0000
-#define COLOR_GREEN       0x00FF00
-#define COLOR_BLUE        0x0000FF
-#define COLOR_GRAY        0x808080
-#define COLOR_DARK_GRAY   0x404040
-#define COLOR_NAVY        0x000080
+#define RGB(r, g, b) \
+    ((((uint32_t)(r) & 0xFF) << 16) | \
+     (((uint32_t)(g) & 0xFF) << 8) | \
+     ((uint32_t)(b) & 0xFF))
+
+struct graphics_image
+{
+    uint32_t width;
+    uint32_t height;
+    const uint8_t* pixels; /* RGBA byte order */
+};
 
 int graphics_init(struct limine_framebuffer* framebuffer);
+int graphics_is_initialized(void);
 
 void graphics_clear(uint32_t color);
 void graphics_draw_pixel(int x, int y, uint32_t color);
-
-void graphics_fill_rect(
-    int x, int y, int width, int height, uint32_t color
-);
+void graphics_draw_pixel_alpha(int x, int y, uint32_t color, uint8_t alpha);
 
 void graphics_draw_rect(
     int x, int y, int width, int height, uint32_t color
+);
+
+void graphics_draw_rect_outline(
+    int x, int y, int width, int height,
+    uint32_t color, int thickness
 );
 
 void graphics_draw_line(
     int x0, int y0, int x1, int y1, uint32_t color
 );
 
-void graphics_fill_circle(
-    int center_x, int center_y, int radius, uint32_t color
-);
-
 void graphics_draw_circle(
     int center_x, int center_y, int radius, uint32_t color
 );
 
-void graphics_gradient_vertical(
-    int x, int y, int width, int height,
-    uint32_t top_color, uint32_t bottom_color
+void graphics_draw_circle_outline(
+    int center_x, int center_y, int radius,
+    uint32_t color, int thickness
 );
 
-void graphics_gradient_horizontal(
+void graphics_draw_gradient(
     int x, int y, int width, int height,
-    uint32_t left_color, uint32_t right_color
+    uint32_t start_color, uint32_t end_color,
+    int vertical
 );
 
-void graphics_fill_rect_alpha(
+void graphics_draw_image(
     int x, int y, int width, int height,
-    uint32_t color, uint8_t alpha
+    const struct graphics_image* image
 );
 
 void graphics_draw_char(
